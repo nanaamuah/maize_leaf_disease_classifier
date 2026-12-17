@@ -1,0 +1,29 @@
+---
+title: "Maize leaf disease classifier"
+author: "Immanuel Nana Amuah"
+format:
+  html:
+    embed-resources: true
+---
+
+## Summary
+
+A classifier was built to sort maize leaf photos into Blight, Common Rust, Gray Leaf Spot and Healthy. Each photo was described with a pre-trained network (MobileNetV3), and a logistic regression was trained on those descriptions. The model reached 94.4% accuracy and separated healthy leaves from diseased ones without error; nevertheless, most of its mistakes were between Blight and Gray Leaf Spot. A black-and-white test showed that it relies partly on colour.
+
+## Data and method
+
+The data was the public Corn or Maize Leaf Disease Dataset from Kaggle, with 4,188 photos across the four classes. Gray Leaf Spot had the fewest photos (574), so the classes were weighted to stop the model from favouring the larger classes.
+
+Each photo was passed through MobileNetV3, trained on ImageNet, and described by 960 numbers. The network itself was not retrained but a logistic regression was trained on 80% of the photos and tested on the other 20%, with the same disease mix in both sets. The test photos were scored a second time in black and white; with the results revealing how much the model relies on colour.
+
+## Results
+
+![Share of test photos of each disease (rows) assigned to each class (columns)](outputs/confusion_matrix.png){width=75%}
+
+All healthy leaves were classified correctly; Common Rust was recognised in 95% of cases, Blight in 92% and Gray Leaf Spot in 86%. Again, the errors were mostly between the two blight-type diseases: 13% of Gray Leaf Spot photos were called Blight, and 8% of Blight photos were called Gray Leaf Spot. This is consistent with how similar the two diseases look, since both produce long grey to tan lesions on the leaf.
+
+Overall, the accuracy was 94.4% and macro F1 was 0.930 and when the same test photos were scored in black and white, macro F1 dropped to 0.714. However, this was not the same for every class. Common Rust was still recognised in 95% of cases, which suggests the model picks out the pattern of the rust pustules and not only their colour. However, only 71% of healthy leaves were recognised without colour, and F1 for Gray Leaf Spot fell from 0.835 to 0.458. Hence, the model appears to rely on colour mainly to tell green, healthy leaves from the grey and tan lesions of the two blight-type diseases.
+
+## Limitations and next steps
+
+The dataset photos are mostly single leaves on clean backgrounds. Field photos, with mixed lighting, soil and several leaves in view, are likely to give lower accuracy. Hence, the next step would be to test the model on photos taken in maize fields in Ghana, and to add a severity score so that the tool could support resistance screening instead of only naming the disease.
